@@ -1,16 +1,29 @@
 #!/usr/bin/env node
 
-import { Command } from 'commander/esm.mjs';
-import genDiff from '../src/index.js';
+import { readFileSync } from 'node:fs';
+import { Command, Option } from 'commander';
+import genDiff, { GendiffError } from '../src/index.js';
+import { formatNames } from '../src/formatters/index.js';
+
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf-8'));
 
 const program = new Command();
 
 program
-  .version('0.0.1', '-V, --version', 'output the version number')
-  .description('Compares two configuration files and shows a difference.')
-  .arguments('<filepath1> <filepath2>')
-  .option('-f, --format <type>', 'output format', 'stylish')
-  .action((filePath1, filePath2) => {
-    console.log(genDiff(filePath1, filePath2, program.opts().format));
+  .name('gendiff')
+  .version(version, '-V, --version', 'output the version number')
+  .description('Compares two configuration files (JSON or YAML) and shows a difference.')
+  .argument('<filepath1>')
+  .argument('<filepath2>')
+  .addOption(new Option('-f, --format <type>', 'output format').choices(formatNames).default('stylish'))
+  .action((filepath1, filepath2, options) => {
+    try {
+      console.log(genDiff(filepath1, filepath2, options.format));
+    } catch (error) {
+      if (!(error instanceof GendiffError)) throw error;
+      console.error(`gendiff: ${error.message}`);
+      process.exitCode = 1;
+    }
   });
+
 program.parse();

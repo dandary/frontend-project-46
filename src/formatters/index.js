@@ -1,18 +1,18 @@
-import getStylishFormat from './stylish.js';
-import getPlainFormat from './plain.js';
-import getJsonStyle from './json.js';
+import stylish from './stylish.js';
+import plain from './plain.js';
+import json from './json.js';
+import GendiffError from '../errors.js';
 
-const getFormat = (tree, format) => {
-  switch (format) {
-    case 'stylish':
-      return getStylishFormat(tree);
-    case 'plain':
-      return getPlainFormat(tree);
-    case 'json':
-      return getJsonStyle(tree);
-    default:
-      throw new Error(`Format ${format} - is incorrect`);
+const formatters = { stylish, plain, json };
+
+export const formatNames = Object.keys(formatters);
+
+export default (diffTree, formatName) => {
+  const formatter = formatters[formatName];
+  if (!formatter) {
+    throw new GendiffError(
+      `Unknown output format "${formatName}". Available: ${formatNames.join(', ')}`,
+    );
   }
+  return formatter(diffTree);
 };
-
-export default getFormat;

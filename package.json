@@ -1,45 +1,70 @@
 {
   "name": "@hexlet/code",
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "description": "gendiff — CLI-утилита и библиотека для сравнения JSON и YAML файлов с выводом в форматах stylish, plain и json",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": "./src/index.js",
   "bin": {
     "gendiff": "bin/gendiff.js"
   },
-  "type": "module",
-  "description": "This project is a utility that determines the difference between two data structures (https://github.com/QupolTwoTimes/frontend-project-46/actions)",
-  "main": "./src/index.js",
-  "scripts": {
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
   },
+  "scripts": {
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint ."
+  },
+  "keywords": [
+    "diff",
+    "json",
+    "yaml",
+    "cli",
+    "gendiff"
+  ],
+  "author": "Alevtina Timeeva (https://github.com/dandary)",
+  "license": "ISC",
   "repository": {
-    "type": "module",
+    "type": "git",
     "url": "git+https://github.com/dandary/frontend-project-46.git"
   },
-  "author": "Alia Timeeva",
-  "license": "ISC",
   "bugs": {
     "url": "https://github.com/dandary/frontend-project-46/issues"
   },
   "homepage": "https://github.com/dandary/frontend-project-46#readme",
-
   "dependencies": {
-    "@jest/globals": "^29.5.0",
-    "commander": "^10.0.0",
+    "commander": "^12.1.0",
     "js-yaml": "^4.1.0",
     "lodash": "^4.17.21"
   },
   "devDependencies": {
-    "eslint": "^8.34.0",
+    "@jest/globals": "^29.7.0",
+    "eslint": "^8.57.0",
     "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-plugin-import": "^2.27.5",
-    "jest": "^29.5.0"
+    "eslint-plugin-import": "^2.31.0",
+    "jest": "^29.7.0"
   },
   "jest": {
     "testEnvironment": "node",
-    "globals": {
-      "ts-jest": {
-        "useESM": true
+    "transform": {},
+    "testMatch": [
+      "**/__tests__/**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 95,
+        "functions": 100,
+        "lines": 95,
+        "statements": 95
       }
     }
   }
 }
-  

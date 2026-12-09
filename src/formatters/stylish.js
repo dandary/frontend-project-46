@@ -1,44 +1,42 @@
-const getCurrentIndent = (depth, intend = 4) => ' '.repeat(intend * depth - 2);
-const getClosingIndent = (depth, intend = 4) => ' '.repeat(intend * depth - intend);
+const INDENT_SIZE = 4;
+const SIGN_WIDTH = 2;
 
-const stringfy = (value, depth = 1) => {
-  const iter = (currentValue, depthIter) => {
-    const iterIndent = getCurrentIndent(depthIter);
-    if (typeof currentValue !== 'object' || currentValue === null) {
-      return `${currentValue}`;
+const markerIndent = (depth) => ' '.repeat(depth * INDENT_SIZE - SIGN_WIDTH);
+const bracketIndent = (depth) => ' '.repeat((depth - 1) * INDENT_SIZE);
+
+const formatValue = (value, depth) => {
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => formatValue(item, depth)).join(', ')}]`;
+  }
+  if (value === null || typeof value !== 'object') {
+    return String(value);
+  }
+  const lines = Object.entries(value)
+    .map(([key, val]) => `${markerIndent(depth)}  ${key}: ${formatValue(val, depth + 1)}`);
+  return ['{', ...lines, `${bracketIndent(depth)}}`].join('\n');
+};
+
+const line = (depth, sign, key, value) => `${markerIndent(depth)}${sign} ${key}: ${formatValue(value, depth + 1)}`;
+
+const iter = (nodes, depth) => {
+  const lines = nodes.flatMap((node) => {
+    switch (node.status) {
+      case 'nested':
+        return `${markerIndent(depth)}  ${node.key}: ${iter(node.children, depth + 1)}`;
+      case 'added':
+        return line(depth, '+', node.key, node.value);
+      case 'deleted':
+        return line(depth, '-', node.key, node.value);
+      case 'changed':
+        return [line(depth, '-', node.key, node.value1), line(depth, '+', node.key, node.value2)];
+      case 'unchanged':
+        return line(depth, ' ', node.key, node.value);
+      default:
+        throw new Error(`Unknown node status: ${node.status}`);
     }
-    const massValue = Object.entries(currentValue);
-    const lines = massValue.map(([key, val]) => `${iterIndent}  ${key}: ${iter(val, depthIter + 1)}`);
-    const result = ['{', ...lines, `${getClosingIndent(depthIter)}}`].join('\n');
-    return result;
-  };
-  return iter(value, depth);
+  });
+  return ['{', ...lines, `${bracketIndent(depth)}}`].join('\n');
 };
 
-const getStylishFormat = (diffTree) => {
-  const iter = (diffObj, depth = 1) => {
-    const iterIndent = getCurrentIndent(depth);
-    const closingIndent = getClosingIndent(depth);
-
-    const result = diffObj.flatMap((user) => {
-      switch (user.status) {
-        case 'nested':
-          return `${iterIndent}  ${user.key}: ${iter(user.children, depth + 1)}`;
-        case 'deleted':
-          return `${iterIndent}- ${user.key}: ${stringfy(user.value, depth + 1)}`;
-        case 'added':
-          return `${iterIndent}+ ${user.key}: ${stringfy(user.value, depth + 1)}`;
-        case 'changed':
-          return [`${iterIndent}- ${user.key}: ${stringfy(user.value1, depth + 1)}`,
-            `${iterIndent}+ ${user.key}: ${stringfy(user.value2, depth + 1)}`];
-        default:
-          return `${iterIndent}  ${user.key}: ${stringfy(user.value, depth + 1)}`;
-      }
-    });
-    return ['{', ...result, `${closingIndent}}`].join('\n');
-  };
-
-  return iter(diffTree);
-};
-
-export default getStylishFormat;
+/** Дерево в виде «объекта» с отметками + и − у изменённых ключей. */
+export default (diffTree) => iter(diffTree, 1);

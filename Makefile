@@ -1,27 +1,24 @@
-#Makefile
-
-setup:
-	install link
-
-install: # install deps
+install: # установить зависимости
 	npm ci
 
-link:
+link: # сделать команду gendiff доступной глобально
 	npm link
 
-publish: # publish the project locally
-	npm publish --dry-run
+setup: install link # установка «с нуля»
 
-lint: # linter check
+lint: # проверка линтером
 	npx eslint .
 
-fix: # linter fix
+fix: # автоисправление стиля
 	npx eslint --fix .
 
-test: # start test
-	NODE_OPTIONS=--experimental-vm-modules npx jest
+test: # тесты
+	npm test
 
-test-coverage:
-	npm test -- --coverage --coverageProvider=v8
+test-coverage: # тесты с отчётом о покрытии
+	npm run test:coverage
 
-.PHONY: test
+publish: # пробная публикация пакета
+	npm publish --dry-run
+
+.PHONY: install link setup lint fix test test-coverage publish

@@ -1,23 +1,36 @@
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
-import { cwd } from 'process';
-import getDiffTree from './getDiff.js';
-import getParse from './parser.js';
-import getFormat from './formatters/index.js';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import parse from './parsers.js';
+import buildDiff from './buildDiff.js';
+import format from './formatters/index.js';
+import GendiffError from './errors.js';
 
-function getExtension(pathOfFile) {
-  const components = pathOfFile.split('.');
-  const dataFormat = components.at(-1);
-  return dataFormat;
-}
-const getFileContent = (pathOfFile) => readFileSync(resolve(cwd(), pathOfFile), 'utf-8');
-export default (filepath1, filepath2, format = 'stylish') => {
-  const dataFormat1 = getExtension(filepath1);
-  const dataFormat2 = getExtension(filepath2);
-  const fileContent1 = getFileContent(filepath1);
-  const fileContent2 = getFileContent(filepath2);
-  const firstObject = getParse(fileContent1, dataFormat1);
-  const secondObject = getParse(fileContent2, dataFormat2);
-  const astTree = getDiffTree(firstObject, secondObject);
-  return getFormat(astTree, format);
+const getFormat = (filepath) => path.extname(filepath).slice(1).toLowerCase();
+
+const readData = (filepath) => {
+  const fullPath = path.resolve(process.cwd(), filepath);
+  let content;
+  try {
+    content = readFileSync(fullPath, 'utf-8');
+  } catch (error) {
+    const reason = error.code === 'ENOENT' ? 'file not found' : error.message;
+    throw new GendiffError(`Cannot read ${filepath}: ${reason}`, { cause: error });
+  }
+  return parse(content, getFormat(filepath), filepath);
 };
+
+/**
+ * Сравнивает два файла (JSON или YAML) и возвращает различия в виде строки.
+ * @param {string} filepath1 путь к первому файлу
+ * @param {string} filepath2 путь ко второму файлу
+ * @param {'stylish'|'plain'|'json'} [formatName='stylish'] формат вывода
+ * @returns {string}
+ */
+const genDiff = (filepath1, filepath2, formatName = 'stylish') => {
+  const data1 = readData(filepath1);
+  const data2 = readData(filepath2);
+  return format(buildDiff(data1, data2), formatName);
+};
+
+export { buildDiff, GendiffError };
+export default genDiff;

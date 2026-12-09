@@ -1,80 +1,134 @@
-### Hexlet tests and linter status:
-[![Actions Status](https://github.com/dandary/frontend-project-46/workflows/hexlet-check/badge.svg)](https://github.com/dandary/frontend-project-46/actions),
-<a href="https://codeclimate.com/github/dandary/frontend-project-46/maintainability"><img src="https://api.codeclimate.com/v1/badges/4ea4cf13137740fa580e/maintainability" /></a>
-<a href="https://codeclimate.com/github/dandary/frontend-project-46/test_coverage"><img src="https://api.codeclimate.com/v1/badges/4ea4cf13137740fa580e/test_coverage" /></a>
+# gendiff — вычислитель отличий
 
-# Вычислитель отличий
+[![CI](https://github.com/dandary/frontend-project-46/actions/workflows/ci.yml/badge.svg)](https://github.com/dandary/frontend-project-46/actions/workflows/ci.yml)
+[![hexlet-check](https://github.com/dandary/frontend-project-46/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/dandary/frontend-project-46/actions/workflows/hexlet-check.yml)
+![coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+![node](https://img.shields.io/badge/node-%3E%3D20-339933)
 
-### Hexlet tests and linter status:
+CLI-утилита и библиотека на Node.js, которая сравнивает два конфигурационных файла (JSON или YAML) и показывает, что изменилось. Такая задача встречается при проверке конфигов перед деплоем, в тестах API (сравнить ожидаемый и фактический ответ) и в ревью изменений настроек.
 
-## Описание
+```text
+$ gendiff file1.json file2.yaml
+{
+    common: {
+      + follow: false
+        setting1: Value 1
+      - setting2: 200
+      - setting3: true
+      + setting3: null
+      + setting4: blah blah
+      ...
+```
 
-Проект "Вычислитель отличий" – это программа (утилита), определяющая разницу между двумя структурами данных. Это популярная задача, для решения которой существует множество онлайн сервисов, например, http://www.jsondiff.com/. Подобный механизм зачастую используется при выводе тестов или при автоматическом отслеживании изменении в конфигурационных файлах.
+## Возможности
 
-Возможности утилиты:
-
-- Поддержка разных входных форматов: yml, yaml, json
-
-- Генерация отчета в виде stylish, plain text и json
-
-## Требования
-
-- Git клиент
-- Node.js 18 или выше
-- Make
+- входные форматы: **JSON**, **YAML** (`.yml`, `.yaml`, регистр расширения не важен), можно сравнивать JSON с YAML;
+- вложенные структуры любой глубины, массивы сравниваются как значения;
+- три формата вывода: **stylish** (дерево), **plain** (список изменений), **json** (для машинной обработки);
+- понятные сообщения об ошибках и код выхода `1`: файл не найден, битый JSON/YAML, неподдерживаемый формат;
+- работает и как CLI, и как библиотека.
 
 ## Установка
 
-- Клонировать проект
+Нужен Node.js 20+.
 
-```
-$ git clone
-```
-
-- Установить пакет (может потребоваться sudo)
-
-```
-$ make setup
+```bash
+git clone https://github.com/dandary/frontend-project-46.git
+cd frontend-project-46
+make setup        # npm ci + npm link — команда gendiff станет доступна в терминале
 ```
 
-## Пример использования
+## Использование
 
-### Сравнение плоских файлов (.json)
+```text
+Usage: gendiff [options] <filepath1> <filepath2>
 
-```
-$ gendiff filepath1.json filepath2.json
-```
-
-[![asciicast](https://asciinema.org/a/aO7WXJ44NJal35GaMaT70iWE1.svg)](https://asciinema.org/a/aO7WXJ44NJal35GaMaT70iWE1)
-
-### Сравнение плоских файлов (.yml, .yaml, .json)
-
-```
-$ gendiff filepath1.yaml filepath2.yaml
+Options:
+  -V, --version        output the version number
+  -f, --format <type>  output format (choices: "stylish", "plain", "json", default: "stylish")
+  -h, --help           display help for command
 ```
 
-[![ascicast](https://asciinema.org/a/pIaGc0TZHcFJpmR8KYC0bummQ.svg)](https://asciinema.org/a/pIaGc0TZHcFJpmR8KYC0bummQ)
+**plain** — только изменения, по одному на строку:
 
-### Сравнение файлов (.yml, .yaml, .json) с вложенной структурой в формате stylish
-
-```
-$ gendiff filepath1.json filepath2.yaml
-```
-
-[![ascicast](https://asciinema.org/a/NhO0wSWwcuZDc5H8qMj0WTZC5.svg)](https://asciinema.org/a/NhO0wSWwcuZDc5H8qMj0WTZC5)
-
-### Сравнение файлов (.yml, .yaml, .json) с вложенной структурой в формате plain text
-
-```
-$ gendiff -f plain filepath1.json filepath2.yaml
+```text
+$ gendiff -f plain file1.json file2.yaml
+Property 'common.follow' was added with value: false
+Property 'common.setting2' was removed
+Property 'common.setting3' was updated. From true to null
+Property 'common.setting5' was added with value: [complex value]
+...
 ```
 
-[![ascicast](https://asciinema.org/a/uJHuRagkm5qRXsyCjrSHIrnJL.svg)](https://asciinema.org/a/uJHuRagkm5qRXsyCjrSHIrnJL)
+**json** — дерево различий целиком:
 
-### Сравнение файлов (.yml, .yaml, .json) с вложенной структурой в формате json
-
-```
-$ gendiff -f json filepath1.json filepath2.yaml
+```bash
+gendiff -f json file1.json file2.yaml
 ```
 
-[![ascicast](https://asciinema.org/a/COLsz1hvAFoIE6WWxRoKyp6kn.svg)](https://asciinema.org/a/COLsz1hvAFoIE6WWxRoKyp6kn)
+**Ошибки:**
+
+```text
+$ gendiff missing.json file2.json
+gendiff: Cannot read missing.json: file not found
+```
+
+### Как библиотека
+
+```js
+import genDiff from '@hexlet/code';
+
+const diff = genDiff('before.yml', 'after.json', 'plain');
+```
+
+Записи работы утилиты (asciinema): [плоские JSON](https://asciinema.org/a/aO7WXJ44NJal35GaMaT70iWE1) · [YAML](https://asciinema.org/a/pIaGc0TZHcFJpmR8KYC0bummQ) · [stylish](https://asciinema.org/a/NhO0wSWwcuZDc5H8qMj0WTZC5) · [plain](https://asciinema.org/a/uJHuRagkm5qRXsyCjrSHIrnJL) · [json](https://asciinema.org/a/COLsz1hvAFoIE6WWxRoKyp6kn)
+
+## Как устроено
+
+```text
+файл → parsers.js → объект ─┐
+                            ├→ buildDiff.js → дерево различий → formatters/ → строка
+файл → parsers.js → объект ─┘
+```
+
+| Модуль | Ответственность |
+|---|---|
+| [`src/parsers.js`](src/parsers.js) | JSON/YAML → объект; проверка, что на верхнем уровне объект |
+| [`src/buildDiff.js`](src/buildDiff.js) | чистая функция: два объекта → дерево узлов `added / deleted / changed / unchanged / nested` |
+| [`src/formatters/`](src/formatters) | stylish, plain, json; новый формат добавляется одним файлом и строкой в `index.js` |
+| [`src/index.js`](src/index.js) | чтение файлов и сборка шагов вместе |
+| [`bin/gendiff.js`](bin/gendiff.js) | CLI на commander: разбор аргументов, вывод ошибок без стектрейса |
+
+Почему так: построение дерева не знает о формате вывода, а форматтеры ничего не знают о файлах. Поэтому каждую часть можно тестировать отдельно.
+
+## Тестирование
+
+71 тест на Jest, покрытие **100%**, порог в CI не ниже 95%.
+
+| Файл | Что проверяет |
+|---|---|
+| [`buildDiff.test.js`](__tests__/buildDiff.test.js) | все типы узлов, сортировка ключей, массивы, `null`, строгое сравнение (`0` ≠ `false`, `1` ≠ `'1'`), неизменность входных данных |
+| [`parsers.test.js`](__tests__/parsers.test.js) | JSON/YAML, пустой файл, битый файл (с причиной в `error.cause`), массив или число на верхнем уровне |
+| [`formatters.test.js`](__tests__/formatters.test.js) | точный вывод stylish/plain, json восстанавливается без потерь, неизвестный формат |
+| [`gendiff.test.js`](__tests__/gendiff.test.js) | сквозные сценарии: все пары JSON↔YAML × все форматы, относительные пути, ошибки |
+| [`cli.test.js`](__tests__/cli.test.js) | запуск настоящего CLI: вывод, флаги, `--version`, `--help`, коды выхода и тексты ошибок |
+
+```bash
+make test            # тесты
+make test-coverage   # тесты + отчёт о покрытии в coverage/
+make lint            # ESLint (airbnb-base)
+```
+
+CI (GitHub Actions) прогоняет линтер, тесты и смоук-тест CLI на **Ubuntu и Windows** с Node 20 и 22. Переносы строк зафиксированы в `.gitattributes`, поэтому проект одинаково собирается на любой ОС.
+
+## Стек
+
+Node.js · commander · js-yaml · lodash · Jest · ESLint · GitHub Actions
+
+## История
+
+Проект начат в 2023 году как учебный на [Хекслете](https://ru.hexlet.io). В 2026 году переработан: модульная архитектура, обработка ошибок, исправлено сравнение массивов, тесты вместо одного сценария выросли до 71 с полным покрытием, CI на двух ОС.
+
+---
+
+Алевтина Тимеева · Telegram [@Dandary](https://t.me/Dandary) · [QA-портфолио](https://github.com/dandary/qa-portfolio)
